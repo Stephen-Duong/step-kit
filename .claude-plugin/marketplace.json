@@ -1,0 +1,22 @@
+{
+  "name": "step-kit",
+  "owner": {
+    "name": "Stephen Duong"
+  },
+  "description": "Stephen Duong's personal Claude Code kit: business analysis, QA and code review (step), with diagrams and reports by zukai.",
+  "plugins": [
+    {
+      "name": "step",
+      "source": "./plugins/step",
+      "description": "Analysis workflow skills: step:brainstorming, step:qa, step:review.",
+      "dependencies": [
+        "zukai"
+      ]
+    },
+    {
+      "name": "zukai",
+      "source": "./plugins/zukai",
+      "description": "Zukai by KiOnCloud (MIT), vendored with its history: validated diagrams (draw.io, Mermaid, FigJam), reports from templates and the labs console."
+    }
+  ]
+}

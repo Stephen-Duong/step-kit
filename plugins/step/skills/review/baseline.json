@@ -1,0 +1,14 @@
+{
+  "baseline": {
+    "typescript": "5.5",
+    "javascript": "ES2022",
+    "browsers": "last 2 Chrome, Safari >= 15",
+    "csharp": "auto"
+  },
+  "style": {
+    "javascript": "es6"
+  },
+  "projects": {},
+  "legacy": [],
+  "exclude": ["**/.angular/**"]
+}

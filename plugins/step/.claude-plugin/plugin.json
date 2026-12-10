@@ -1,0 +1,11 @@
+{
+  "name": "step",
+  "version": "1.9.0",
+  "description": "Analysis workflow skills: step:brainstorming, step:qa, step:review.",
+  "author": {
+    "name": "Stephen Duong"
+  },
+  "dependencies": [
+    "zukai"
+  ]
+}
