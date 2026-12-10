@@ -22,5 +22,5 @@ small repository, or for TRACE, whose hops depend on each other.
    every finding that drives a conclusion or is rated High before using it,
    resolve conflicts between parts, and assign the report's IDs.
 5. The coverage section says which parts were explored by subagents. Files a
-   subagent used go into `sources:` only for findings the report keeps, after
+   subagent used become sources only for findings the report keeps, after
    the re-read of step 4.

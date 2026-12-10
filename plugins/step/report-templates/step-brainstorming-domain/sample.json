@@ -1,0 +1,22 @@
+{
+  "title": "Step brainstorming: DOMAIN: ví dụ",
+  "meta": {
+    "Skill": "Step · DOMAIN"
+  },
+  "sections": {
+    "summary": "Nội dung mẫu cho mục \"Tóm tắt\".",
+    "scope": "Nội dung mẫu cho mục \"Phạm vi và độ phủ\".",
+    "purpose": "Nội dung mẫu cho mục \"Mục đích, ranh giới và đối tượng\".",
+    "capabilities": "Nội dung mẫu cho mục \"Hiện trạng năng lực\".",
+    "flows": "Nội dung mẫu cho mục \"Trigger và luồng nghiệp vụ\".",
+    "rules": "Nội dung mẫu cho mục \"Quy tắc, thực thể và trạng thái\".",
+    "source-map": "Nội dung mẫu cho mục \"Bản đồ mã nguồn\".",
+    "dependencies": "Nội dung mẫu cho mục \"Phụ thuộc, sự kiện và tích hợp\".",
+    "failures": "Nội dung mẫu cho mục \"Lỗi, retry và trùng lặp\".",
+    "gaps": "Nội dung mẫu cho mục \"Khoảng trống và rủi ro\".",
+    "questions": "Nội dung mẫu cho mục \"Câu hỏi cho developer\".",
+    "findings": "Nội dung mẫu cho mục \"Phát hiện\".",
+    "next-steps": "Nội dung mẫu cho mục \"Bước tiếp theo\".",
+    "evidence": "Nội dung mẫu cho mục \"Phụ lục bằng chứng\"."
+  }
+}

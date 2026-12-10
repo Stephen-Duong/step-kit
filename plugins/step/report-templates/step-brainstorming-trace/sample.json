@@ -1,0 +1,19 @@
+{
+  "title": "Step brainstorming: TRACE: ví dụ",
+  "meta": {
+    "Skill": "Step · TRACE"
+  },
+  "sections": {
+    "summary": "Nội dung mẫu cho mục \"Tóm tắt\".",
+    "scope": "Nội dung mẫu cho mục \"Phạm vi và độ phủ\".",
+    "flow-goal": "Nội dung mẫu cho mục \"Mục tiêu luồng\".",
+    "happy-path": "Nội dung mẫu cho mục \"Luồng chính\".",
+    "steps": "Nội dung mẫu cho mục \"Bảng các bước\".",
+    "failures": "Nội dung mẫu cho mục \"Nhánh lỗi và bù trừ\".",
+    "boundaries": "Nội dung mẫu cho mục \"Ranh giới và ngữ nghĩa hoàn tất\".",
+    "implications": "Nội dung mẫu cho mục \"Ý nghĩa nghiệp vụ và câu hỏi\".",
+    "findings": "Nội dung mẫu cho mục \"Phát hiện\".",
+    "next-steps": "Nội dung mẫu cho mục \"Bước tiếp theo\".",
+    "evidence": "Nội dung mẫu cho mục \"Phụ lục bằng chứng\"."
+  }
+}

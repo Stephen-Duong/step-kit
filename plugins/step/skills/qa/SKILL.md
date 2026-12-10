@@ -63,61 +63,58 @@ Read and search independently within permitted scope without asking permission
 for every file. Ask a focused question only when a missing answer materially
 changes the analysis; continue independent work where possible.
 
-## Storage and Reuse (docs/step)
+## Storage and Reuse
 
-`docs/step/index.md` is the shared index of every `step:*` skill. Its table:
-
-```markdown
-| Date | Skill | Mode | Subject | Commit | Report | Based on | Diagrams |
-|---|---|---|---|---|---|---|---|
-```
+`<skill-dir>` is the folder that contains this `SKILL.md` (Claude Code
+substitutes it here: `${CLAUDE_SKILL_DIR}`); `<step-dir>` is the `step`
+plugin folder, two levels above it. A saved review is a zukai report folder
+made from the `step-qa` template; the commands are in
+`<step-dir>/references/report-output.md`. Read that file before saving.
 
 ### Finding inputs
 
-- A report path passed in the request or by `step:brainstorming` wins.
-- Otherwise, in a repository, read `docs/step/index.md` (and, for older runs,
-  `docs/project-brainstorming/`). For REVIEW and SCENARIO, take the newest
-  `step:brainstorming` report whose subject matches the request; for RECHECK,
-  take the newest earlier `step:qa` report on that subject plus any
-  `step:brainstorming` report dated after it. Say in one line which reports
-  were picked. When several match and the choice changes the review, ask one
-  question listing them; when none matches, continue as REQUIREMENT or with
-  what was supplied, and say so.
-- Check freshness from each report's front matter: compare its `commit` with
-  `HEAD` on the paths it cites (`git diff --stat <commit>..HEAD -- <paths>`).
-  Flag claims whose evidence changed as stale; without Git, mark freshness
-  unverified.
+- A report passed in the request or by `step:brainstorming` wins.
+- Otherwise, in a repository, list earlier reports:
+  `node "<step-dir>/scripts/step-report.mjs" list` (it also reads the old
+  `docs/step/index.md`; for older runs, look in `docs/project-brainstorming/`
+  too). For REVIEW and SCENARIO, take the newest `step:brainstorming` report
+  whose subject matches the request; for RECHECK, take the newest earlier
+  `step:qa` report on that subject plus any `step:brainstorming` report
+  created after it. Say in one line which reports were picked. When several
+  match and the choice changes the review, ask one question listing them; when
+  none matches, continue as REQUIREMENT or with what was supplied, and say so.
+- Check freshness in one call:
+  `node "<step-dir>/scripts/step-report.mjs" check <report>...`. Flag the claims
+  of a `changed` report whose evidence files are in its `changed` or
+  `deleted` list as stale. For `no-record`, compare its `commit` with `HEAD`
+  on the paths it cites (`git diff --stat <commit>..HEAD -- <paths>`); without
+  Git, mark freshness unverified.
 
 ### Saving the review
 
-- Unless the user asks for chat only, save the review to
-  `docs/step/qa/<YYYY-MM-DD>-<mode>-<slug>.md` (project-designated location
-  first), and give a short summary and the path in chat. `<slug>` is the
-  subject in lowercase ASCII with hyphens. When the file exists, add a numeric
-  suffix; never overwrite.
-- Start the file with front matter:
+- Unless the user asks for chat only, save the review with `new --skill qa
+  --mode <MODE>`, write each section, then `finish`, and give a short
+  summary and the paths in chat. `--title` is the subject in the user's
+  language with "QA" ("QA: hủy đơn hàng").
+- `--meta` for this skill:
 
-```yaml
----
-skill: step:qa
-mode: REVIEW
-subject: <subject>
-reviewed: [<step:brainstorming report paths>]
-previous_qa: <earlier step:qa report path, RECHECK only>
-repository: <name>
-branch: <branch>
-commit: <short hash>
-date: <YYYY-MM-DD>
-readiness: <Ready | Needs decisions | Needs investigation, per area>
----
+```json
+{
+  "subject": "<subject>",
+  "repository": "<name>",
+  "branch": "<branch>",
+  "commit": "<short hash>",
+  "readiness": "<Ready | Needs decisions | Needs investigation, per area>",
+  "basedOn": ["<step:brainstorming report folders reviewed>"],
+  "previousQa": "<earlier step:qa report folder, RECHECK only>"
+}
 ```
 
-- Add one row to `docs/step/index.md`, newest first, creating the file with a
-  title and the table above when missing; `Based on` lists the reviewed
-  reports, `Diagrams` is `—`. Never edit or delete other rows.
+- `--source`: every report reviewed (by its folder), the requirement or design
+  file when it is in the repository, and every repository file a finding cites.
 - Keep finding and scenario IDs stable across a review and its rechecks, so
-  report write-ups and later rechecks can cite them. Never commit, push, or
-  publish these files.
+  report write-ups and later rechecks can cite them. Never overwrite or edit
+  an earlier review, and never commit, push, or publish reports.
 
 ## Mode Selection
 
@@ -282,16 +279,19 @@ A statement that an issue is fixed is not evidence of a code fix or a passing te
 
 ### Common Review Report
 
-Include these sections, using Unknown or Not applicable with reasons when needed:
+Include these sections, in this order, using Unknown or Not applicable with
+reasons when needed. Each is one section of the `step-qa` template, by the id
+in brackets; a saved review keeps every section, in order, never renamed:
 
-1. Review conclusion, mode, scope, supplied inputs, and limitations.
-2. Customer intent and independently reconstructed behavior model.
-3. Material findings, prioritized by consequence.
-4. Missing or conflicting business decisions and targeted questions.
-5. Recommended additions or corrections to brainstorming.
-6. Acceptance scenarios and regression coverage where derivable.
-7. Traceability and coverage summary.
-8. Remaining unknowns and next verification steps.
+1. [`summary`] Review conclusion and readiness, mode, scope, supplied inputs,
+   and limitations.
+2. [`intent`] Customer intent and independently reconstructed behavior model.
+3. [`findings`] Material findings, prioritized by consequence.
+4. [`decisions`] Missing or conflicting business decisions and targeted questions.
+5. [`brainstorming-fixes`] Recommended additions or corrections to brainstorming.
+6. [`scenarios`] Acceptance scenarios and regression coverage where derivable.
+7. [`coverage`] Traceability and coverage summary.
+8. [`unknowns`] Remaining unknowns and next verification steps.
 
 Use a findings table:
 
@@ -308,7 +308,9 @@ Keep IDs stable within a review and subsequent rechecks.
 
 In REQUIREMENT, focus on missing rules and decisions. In REVIEW, explicitly
 identify what brainstorming covered, missed, or assumed. In SCENARIO, lead with
-scenarios and unresolved outcomes. In RECHECK, lead with finding dispositions.
+scenarios and unresolved outcomes. In RECHECK, lead with finding dispositions. "Lead with" means the first
+lines of `summary` and the first rows of the lead section, never a new order
+of sections.
 
 Conclude with review readiness:
 - Ready for the next analysis stage: no known material unresolved issues in scope.
@@ -358,9 +360,10 @@ Example finding:
 - Turning a QA review into automatic source changes, external actions, or release approval.
 - Declaring exhaustive coverage or claiming that no defects exist.
 
-- Overwriting an earlier review or editing other rows of `docs/step/index.md`.
+- Overwriting or editing an earlier review.
+- Adding, removing, renaming or reordering a section of the `step-qa` template.
 
 Before finishing, verify that material findings have concrete scenarios, sources
 or explicit evidence limits, business implications, and next actions; unresolved
 outcomes remain labeled; the original customer objective is preserved; and,
-unless chat only was requested, the review file and its index row are saved.
+unless chat only was requested, the review is saved and `finish` passed.

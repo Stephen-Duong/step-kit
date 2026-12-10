@@ -7,7 +7,7 @@ description: >
   including FORCE BUSINESS), end-to-end business flow tracing (TRACE), and
   change-impact analysis (CHANGE), such as adding email notifications. Asks
   mode, depth, audience and output first, draws diagrams through zukai, saves
-  reports under docs/step/, and offers to continue with step:qa or zukai:report.
+  reports as zukai report folders, and offers to continue with step:qa or zukai:report.
   Never implements product changes. Also triggers on Vietnamese requests such as
   "phân tích dự án", "tìm hiểu dự án", "dự án này làm gì", "nghiệp vụ",
   "luồng nghiệp vụ", "lần theo luồng", "đánh giá tác động", "ảnh hưởng khi thay
@@ -48,14 +48,15 @@ asked; after the report, only the next-step question.
 2. **Load the mode reference**: read only the file for the chosen mode:
    `references/root.md`, `references/domain.md`, `references/trace.md`, or
    `references/change.md`. Each holds the mode's process and output contract.
-3. **Reuse**: read `references/storage.md` and check earlier reports.
+3. **Reuse**: read `references/storage.md`, check that zukai can save the
+   report (`env`), and check earlier reports.
 4. **Scope and explore**: read `references/evidence-map.md`, settle the
    scope (Settle the Scope), then explore by the Exploration Strategy; for a
    large scope, read `references/large-repo.md` and use subagents.
 5. **Draw**: read `references/diagrams.md` and call `zukai:draw` once.
-6. **Write and save** the report by the output contract and
-   `references/storage.md`, record its sources with `scripts/sources.mjs`,
-   then update the index.
+6. **Write and save** the report by the output contract, `references/storage.md`
+   and `<step-dir>/references/report-output.md`: `new`, write each section,
+   `finish`.
 7. **Next step**: ask whether to continue with `step:qa` or `zukai:report`.
 
 ## Core Principle
@@ -300,12 +301,11 @@ zukai as `--audience`.
 
 **4. Output.** Question "Where should the result go?" ("Xuất kết quả ở đâu?"):
 
-- `md` (suggested): a Markdown report saved under `docs/step/brainstorming/`
-  and listed in `docs/step/index.md`; a short summary and the path are given
-  in chat.
-- `chat`: the report is written in the reply only; no report file and no index
-  row. zukai still writes its diagram files.
-- `html`: one standalone HTML file at the same location, listed in the index.
+- `report` (suggested): a zukai report folder (`report.md` and
+  `report.html`) that the zukai labs console lists; a short summary and the
+  paths are given in chat. `md` and `html` from earlier versions mean this.
+- `chat`: the report is written in the reply only; no report folder. zukai
+  still writes its diagram files.
 
 When the runtime offers the `AskUserQuestion` tool, use it once with every
 question still open (at most four, the tool's limit). Without that tool, send
@@ -320,8 +320,8 @@ parameters: question "Bạn muốn phân tích gì?", options "Tổng quan dự 
 translated; question "Mức chi tiết?", options "Tổng quan (overview) – gợi ý"
 and "Chi tiết (detailed)"; question "Góc nhìn của báo cáo?", options "Nghiệp vụ
 (business) – gợi ý", "Kỹ thuật (technical)", "Cả hai (both)"; question "Xuất
-kết quả ở đâu?", options "File Markdown (md) – gợi ý", "Chỉ trong chat
-(chat)", "Trang HTML (html)". The flow is named, so no subject question
+kết quả ở đâu?", options "Report zukai (report) – gợi ý" and "Chỉ trong
+chat (chat)". The flow is named, so no subject question
 follows. One call, then continue with the answers.
 
 ## Storage and Reuse
@@ -331,15 +331,18 @@ substitutes it here: `${CLAUDE_SKILL_DIR}`. If that shows a literal variable
 name, use the path where you read this file. Run its scripts with `node` from
 the project root.
 
-Reports go to `docs/step/brainstorming/<YYYY-MM-DD>-<mode>-<slug>.<md|html>` with
-front matter (mode, subject, depth, audience, branch, commit, worktree, date,
-reused, diagrams, sources), and each saved report adds one row to the shared
-index `docs/step/index.md`. `sources:` lists the files the findings came
-from, and `scripts/sources.mjs record` stores their hashes so a later run can
-tell which findings the code has left behind. Never overwrite a report or edit other index rows, and
-never commit or publish. Read `references/storage.md` right after the opening
-call: it gives the exact paths, front matter, index format, and how to reuse
-earlier reports after checking their commit against `HEAD`.
+`<step-dir>` is the `step` plugin folder, two levels above `<skill-dir>`.
+
+A saved report is a zukai report folder made from the template
+`step-brainstorming-<mode>`, so every run of a mode has the same outline; its
+`step.json` holds mode, subject, depth, audience, branch, commit, worktree,
+scope, reused reports, diagrams and the hashes of its sources. The `--source`
+files are the files the findings came from, so a later run can tell which
+findings the code has left behind. Never overwrite or edit a report, and never
+commit or publish. Read `references/storage.md` right after the opening call:
+it gives the meta fields, the outline, the sources rules, and how to reuse
+earlier reports after checking their sources; the commands are in
+`<step-dir>/references/report-output.md`.
 
 ## Settle the Scope
 
@@ -372,7 +375,7 @@ against this scope, and the coverage section reports them.
    PM's question. Read existing project instructions. If source is unavailable,
    state the limitation rather than inventing a project map.
 2. Record repository identity, branch, commit, and working-tree state for the
-   front matter. If Git is unavailable, state that freshness is unverified.
+   report's `--meta`. If Git is unavailable, state that freshness is unverified.
 3. Scan topology using file listings and targeted searches, preferring `rg`
    when available. Identify monorepos, services, frontends, workers, shared
    modules, and submodules. Decide whether Large Repositories applies.
@@ -435,7 +438,8 @@ Use an evidence table with this structure:
 |---|---|---|---|---|---|
 
 Keep IDs stable within a report so flows and impacts can reference them.
-Every file in the evidence column is in `sources:`, and nothing else is.
+Every file in the evidence column is a `--source` of the report, and nothing
+else is.
 Do not invent source citations, line numbers, or symbols. Include line ranges
 only when verified.
 
@@ -494,21 +498,22 @@ the report or no user is present to answer.
   domain without saying where the analysis stopped.
 - **Blended sources:** merging a comment, document, or test with the code
   into one statement when they disagree, instead of a finding of its own.
-- **Unrecorded sources:** a saved report without `sources:`, with a path in
-  the evidence table missing from it, or without a sources record.
+- **Unrecorded sources:** a saved report whose `--source` list misses a path
+  of the evidence table, or that was never `finish`ed.
 - **Unverified subagent finding:** copying a subagent's conclusion into the
   report without re-reading its source.
-- **Overwritten history:** overwriting an earlier report or editing other rows
-  of `docs/step/index.md`.
+- **Overwritten history:** overwriting or editing an earlier report.
+- **Drifting outline:** adding, removing, renaming or reordering a section of
+  the template, or leaving one empty instead of `Không mở rộng (overview).`
 - **False completeness:** claiming full coverage despite inaccessible repositories, services, or configuration.
 - **Untraceable impact:** presenting proposed paths, components, or migrations as established facts.
 
 Before finishing, verify that the opening choices (mode, depth, audience,
 output) were honored, the mode's reference was followed, the scope line is
 in the header, the required evidence-map rows are covered or reported as not
-found, findings have evidence, `sources:` matches the evidence table and was
-recorded (for `md`/`html`), inferences are labeled, material technical findings have PM
+found, findings have evidence, the sources match the evidence table and
+`finish` passed (for `report`), inferences are labeled, material technical findings have PM
 implications, unknowns have verification steps, the diagram came from zukai or
-its absence is stated, the report and index row are saved (for `md`/`html`),
+its absence is stated, the report is saved and rendered (for `report`),
 the next-step question was asked, and no implementation occurred outside the
 request.

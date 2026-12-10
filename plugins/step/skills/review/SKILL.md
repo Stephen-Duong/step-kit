@@ -27,8 +27,8 @@ is a code review only:
 
 - In BUSINESS mode the business name only locates the files of that flow.
   Never explain the business, describe the flow, or draw diagrams.
-- Never fix code. No Edit or Write on any file outside `docs/step/`, no
-  `--fix`, no patches applied. Fix directions live in the report only.
+- Never fix code. No Edit or Write on any file but the report this review
+  creates (Storage), no `--fix`, no patches applied. Fix directions live in the report only.
 - Report only rule violations. Never add general advice ("nên viết code sạch
   hơn") or praise, and never list code that breaks no rule.
 
@@ -60,8 +60,8 @@ reviewed with every matching rule file, each part by its own rules.
    For a large scope, use subagents (Large scope).
 5. **Verify**: re-read the cited lines of every finding before it goes into
    the report; drop findings that do not hold.
-6. **Report**: chat output, then the file and index row unless output is chat
-   only (Output, Storage).
+6. **Report**: chat output, then the zukai report unless output is chat only
+   (Output, Storage).
 
 ## Invocation
 
@@ -81,8 +81,8 @@ preselect answers; the asks below still run:
 
 Free text after the command is a target hint: a commit hash or an existing
 branch name points to BRANCH, anything else to BUSINESS. `criteria=`
-(`VER,NULL,LOOP,SEC`), `output=` (`md` or `chat`) and `base=` are also
-accepted.
+(`VER,NULL,LOOP,SEC`), `output=` (`report` or `chat`; `md` from earlier
+versions means `report`) and `base=` are also accepted.
 
 ## Opening Asks: Pick or Type, Never Guess
 
@@ -100,7 +100,7 @@ the question text ("chọn bên dưới hoặc nhập ở ô Other").
 2. **Tiêu chí**: `Cả 4 tiêu chí (all) – gợi ý`, `Chỉ bảo mật (SEC)`,
    `Null/edge case và loop (NULL,LOOP)`, `Chỉ version (VER)`; Other takes any
    combination.
-3. **Đầu ra**: `Chat + file md (md) – gợi ý`, `Chỉ chat (chat)`.
+3. **Đầu ra**: `Chat + report zukai (report) – gợi ý`, `Chỉ chat (chat)`.
 
 A question fixed by a parameter (`criteria=`, `output=`) is left out of the
 call; the mode question is always asked.
@@ -111,8 +111,8 @@ call; the mode question is always asked.
 
 - First option: the free-text hint, when given, as `<hint> (đã nhập)`.
 - Then up to two suggestions, each a short business name with where it came
-  from in the description: subjects of `step:brainstorming` rows in
-  `docs/step/index.md`, else names of controllers, pages or feature folders
+  from in the description: subjects of `step:brainstorming` reports from
+  `step-report.mjs list` (Storage), else names of controllers, pages or feature folders
   (file names only, read with Glob; no file contents).
 - Last option: `Dừng (stop)`.
 - The user usually types the business name through Other.
@@ -155,8 +155,8 @@ target, branch, or file set in the user's place.
   the review ran. Never `git diff`, `git log`, `git blame`, `git show` of
   another ref, or anything that reads another branch or history. Files are
   read from disk as they are now, uncommitted changes included.
-- **Locate the flow**: when `docs/step/index.md` lists a `step:brainstorming`
-  DOMAIN or TRACE report for the same subject, use only its evidence paths as
+- **Locate the flow**: when `step-report.mjs list` (Storage) shows a
+  `step:brainstorming` DOMAIN or TRACE report for the same subject, use only its evidence paths as
   a starting file list. Otherwise search by the target's keywords (Vietnamese
   and English, plus likely identifiers) across controllers, pages and
   code-behind, services, repositories, stored procedures, scripts and views,
@@ -248,9 +248,12 @@ Write in the user's language; keep code, identifiers and rule IDs as they are.
 
 ### Report structure
 
-1. **Header** (3–4 lines): mode, target, repository, branch and short hash (and
+Each numbered part is one section of the `step-review` template, by the id in
+brackets; a saved review keeps all five, in order, never renamed.
+
+1. [`summary`] **Header** (3–4 lines): mode, target, repository, branch and short hash (and
    base in BRANCH mode), files reviewed, criteria, baseline per language.
-2. **Tổng hợp**: count of findings by severity × criterion; the `Trong đó
+2. [`totals`] **Tổng hợp**: count of findings by severity × criterion; the `Trong đó
    OWASP` column counts the findings of that row whose rule has `/OWASP`.
 
    | | VER | NULL | LOOP | SEC | Tổng | Trong đó OWASP |
@@ -264,7 +267,7 @@ Write in the user's language; keep code, identifiers and rule IDs as they are.
    that has findings (`A05 Injection | 3`); a finding mapped to two categories
    counts in each. Omit the table when no finding is OWASP.
 
-3. **Lỗi** (BRANCH: **Lỗi chính**): one block per finding, ordered by
+3. [`findings`] **Lỗi** (BRANCH: **Lỗi chính**): one block per finding, ordered by
    severity, then file, then line:
 
    ````markdown
@@ -299,61 +302,60 @@ Write in the user's language; keep code, identifiers and rule IDs as they are.
      MDN, TypeScript Handbook, jQuery API docs); omit the line when the rule
      has none. Never cite a scanner or tool name.
 
-4. **Lỗi có sẵn** (BRANCH only): same blocks, compact: Vị trí, rule, one line
-   of violation, hướng fix.
-5. **Giới hạn**: excluded files the flow uses, unknown baselines and the
+4. [`pre-existing`] **Lỗi có sẵn** (BRANCH only): same blocks, compact: Vị
+   trí, rule, one line of violation, hướng fix. BUSINESS writes `Không áp
+   dụng (BUSINESS).`
+5. [`limits`] **Giới hạn**: excluded files the flow uses, unknown baselines and the
    assumption made, findings left `Cần xác minh`, parts not reviewed.
 
-### Chat vs file
+### Chat vs report
 
-- `md`: chat shows the header, the summary, every Critical and High block, and
+- `report`: chat shows the header, the summary, every Critical and High block, and
   a table of Medium and Low findings (mức | vị trí | rule | hướng fix một
   dòng; mức keeps `/OWASP`),
-  then the report path. The file holds every block in full.
+  then the report folder and `report.html`. The report holds every block in
+  full.
 - `chat`: everything in chat, nothing written.
 - No findings: say so with the files and criteria covered; still save the
-  file in `md` output.
+  report in `report` output, with `Không có.` under `findings`.
 
 ## Storage
 
-- File: `docs/step/review/<YYYY-MM-DD>-<business|branch>-<slug>.md`, `<slug>`
-  from the target in lowercase ASCII with hyphens (branch names with `/`
-  become `-`; a commit uses its short hash). When the file exists, add a
-  numeric suffix; never overwrite.
-- Front matter:
+`<skill-dir>` is the folder that contains this `SKILL.md` (Claude Code
+substitutes it here: `${CLAUDE_SKILL_DIR}`); `<step-dir>` is the `step`
+plugin folder, two levels above it. Earlier reports come from
+`node "<step-dir>/scripts/step-report.mjs" list`, which also reads the old
+`docs/step/index.md`.
 
-  ```yaml
-  ---
-  skill: step:review
-  mode: BUSINESS | BRANCH
-  subject: <business name | branch | commit>
-  criteria: [VER, NULL, LOOP, SEC]
-  repository: <name>
-  branch: <current branch (BUSINESS) | reviewed branch (BRANCH)>
-  commit: <short hash of HEAD (BUSINESS) | reviewed ref (BRANCH)>
-  base: <base branch and short hash, BRANCH only>
-  worktree: clean | dirty (<n> changed files)   # BUSINESS only
-  date: <YYYY-MM-DD>
-  files_reviewed: <n>
-  findings: {critical: 0, high: 0, medium: 0, low: 0, owasp: 0}
-  owasp: {A01: 0, A05: 0}   # only categories with findings; omit when none
-  baseline: {csharp: "7.3", javascript: "ES2015", sql: "SQL Server 2016"}
-  based_on: [<brainstorming report used as file map>]
-  ---
+- Unless output is chat only, the review is a zukai report folder made from
+  the `step-review` template: `new --skill review --mode <BUSINESS|BRANCH>`,
+  write the five sections, then `finish`, by
+  `<step-dir>/references/report-output.md`. `--title` is "Review: <target>".
+- `--meta` for this skill:
+
+  ```json
+  {
+    "subject": "<business name | branch | commit>",
+    "criteria": ["VER", "NULL", "LOOP", "SEC"],
+    "repository": "<name>",
+    "branch": "<current branch (BUSINESS) | reviewed branch (BRANCH)>",
+    "commit": "<short hash of HEAD (BUSINESS) | reviewed ref (BRANCH)>",
+    "base": "<base branch and short hash, BRANCH only>",
+    "worktree": "clean | dirty (<n> changed files), BUSINESS only",
+    "filesReviewed": 0,
+    "findings": {"critical": 0, "high": 0, "medium": 0, "low": 0, "owasp": 0},
+    "owasp": {"A01": 0, "A05": 0},
+    "baseline": {"csharp": "7.3", "javascript": "ES2015", "sql": "SQL Server 2016"},
+    "basedOn": ["<brainstorming report used as file map>"]
+  }
   ```
 
-- Index: add one row to `docs/step/index.md`, newest first, creating the file
-  when missing with the shared table:
-
-  ```markdown
-  | Date | Skill | Mode | Subject | Commit | Report | Based on | Diagrams |
-  |---|---|---|---|---|---|---|---|
-  ```
-
-  `Based on` is the brainstorming report used as file map or `—`;
-  `Diagrams` is `—`. Never edit or delete other rows.
-- These two files are the only writes of this skill. Never commit, push or
-  publish them; that is the user's call.
+  `owasp` holds only categories with findings and is left out when none.
+- `--source`: every file a finding cites, plus the brainstorming report used
+  as file map (by its folder).
+- The report is the only write of this skill. Never overwrite or edit an
+  earlier review, and never commit, push or publish reports; that is the
+  user's call.
 
 ## Anti-patterns
 
@@ -369,7 +371,8 @@ Write in the user's language; keep code, identifiers and rule IDs as they are.
 - Citing a scanner or tool name as the reference for a rule.
 - Adding `/OWASP` or an OWASP category to a finding whose rule does not carry
   it, or dropping the suffix from one whose rule does.
-- Overwriting an earlier review or editing other rows of the index.
+- Overwriting or editing an earlier review, or adding, removing, renaming or
+  reordering a section of the `step-review` template.
 
 ## Quality Gate
 
@@ -378,5 +381,5 @@ confirmed; the file list was confirmed; only the chosen criteria and needed
 rule files were applied; every finding has location, rule, quoted code, fix
 and status, and its lines were re-read; every severity label and OWASP line
 matches its rule; BRANCH findings are split into main
-and pre-existing; no file outside `docs/step/` was changed; unless output is
-chat only, the report and its index row are saved.
+and pre-existing; no file but the report was changed; unless output
+is chat only, the report is saved and `finish` passed.

@@ -53,6 +53,21 @@ Nếu repo gốc không còn truy cập được, bản trong `plugins/zukai` v�
 Bản sao đầy đủ của repo gốc (mọi nhánh) nằm ở `~/.claude/mirrors/zukai-kobo.git` trên máy chính;
 có thể thay URL ở lệnh trên bằng đường dẫn đó.
 
+## Report của step
+
+Từ `step` 1.11, ba skill lưu kết quả thành report zukai: một thư mục `reports/<yyyymmdd>_<slug>/`
+gồm `report.md`, `report.html`, `report.json` và `step.json` (mode, subject, commit, hash các file
+nguồn). zukai labs liệt kê và mở được các report này như report của chính zukai.
+
+- Dàn ý cố định theo template trong `plugins/step/report-templates/`: `step-brainstorming-root`,
+  `-domain`, `-trace`, `-change`, `step-qa`, `step-review`. Mỗi section có id cố định, không bao
+  giờ bị bỏ, đổi tên hay đổi thứ tự (mục không mở rộng ghi một dòng "Không mở rộng (overview).").
+- `plugins/step/scripts/step-report.mjs` là lệnh chung: `env`, `new`, `finish` (kiểm dàn ý,
+  `report check`, `report render`, ghi hash nguồn), `list`, `check` (file nguồn nào đã đổi).
+- Không chạy được zukai (thiếu plugin hoặc Node 22.13+) thì report ghi vào
+  `docs/step/<skill>/` dưới dạng Markdown, cùng dàn ý. `STEP_REPORT_ZUKAI=off` ép dùng cách này.
+- Report cũ trong `docs/step/index.md` vẫn được `list` đọc.
+
 ## Kiểm tra hợp đồng step ↔ zukai
 
 Report của `step` dùng đúng thư mục report của zukai (`reports/<yyyymmdd>_<slug>/` với

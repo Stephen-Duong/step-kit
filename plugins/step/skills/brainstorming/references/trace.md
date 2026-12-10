@@ -23,14 +23,16 @@ subagents, because each hop depends on the previous one.
 
 ## Output contract
 
-1. Flow goal, actor, trigger, preconditions, and terminal states.
-2. Happy-path overview and the link to the zukai flow diagram.
-3. Step table: step, component, rule, data/state change, output/side effect,
+Each item is one section of the `step-brainstorming-trace` template, by the id in brackets; `summary`, `scope`, `findings` and `next-steps` come around them (`storage.md`, Outline).
+
+1. [`flow-goal`] Flow goal, actor, trigger, preconditions, and terminal states.
+2. [`happy-path`] Happy-path overview and the link to the zukai flow diagram.
+3. [`steps`] Step table: step, component, rule, data/state change, output/side effect,
    synchronous/asynchronous execution, and evidence.
-4. Failure branches, retries, and compensation where present.
-5. Cross-service/transaction boundaries and completion semantics.
-6. Business implications, unresolved hops, and verification questions.
-7. Evidence appendix.
+4. [`failures`] Failure branches, retries, and compensation where present.
+5. [`boundaries`] Cross-service/transaction boundaries and completion semantics.
+6. [`implications`] Business implications, unresolved hops, and verification questions.
+7. [`evidence`] Evidence appendix.
 
 `overview` keeps every section but shortens 4 and 5 to the branches that
 change the outcome; the step table is never dropped.

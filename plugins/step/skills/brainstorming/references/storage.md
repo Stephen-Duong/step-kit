@@ -2,39 +2,54 @@
 
 ## Where reports go
 
-- Report: `docs/step/brainstorming/<YYYY-MM-DD>-<mode>-<slug>.<md|html>`,
-  unless the project's instructions designate another location. `<slug>` is
-  the subject in lowercase ASCII with hyphens (`order-cancellation`); ROOT uses
-  `project`. When the file exists, add a numeric suffix; never overwrite.
-- A Markdown report starts with front matter; an HTML report carries the same
-  fields as JSON in an HTML comment on the first line of `<body>`
-  (`<!-- step-meta {...} -->`), with no script:
+A saved report is a zukai report folder made from the mode's template
+(`step-brainstorming-<mode>`), by the steps in
+`<step-dir>/references/report-output.md`; `<step-dir>` is two levels above
+`<skill-dir>`. Read that file before writing. Without zukai the same outline
+goes to `docs/step/brainstorming/` as Markdown (its step 1).
 
-```yaml
----
-skill: step:brainstorming
-mode: TRACE
-subject: order cancellation
-depth: overview
-audience: business
-repository: <name>
-branch: <branch>
-commit: <short hash>
-worktree: clean | dirty (<n> changed files)
-date: <YYYY-MM-DD>
-reused: [<earlier report paths>]
-diagrams: [<zukai combined file paths>]
-sources:
-  - src/Orders/OrderService.cs
-  - src/Orders/OrderStatus.cs
-  - db/migrations/0042_add_cancel_reason.sql
----
+`--meta` for this skill:
+
+```json
+{
+  "subject": "order cancellation",
+  "depth": "overview",
+  "audience": "business",
+  "repository": "<name>",
+  "branch": "<branch>",
+  "commit": "<short hash>",
+  "worktree": "clean | dirty (<n> changed files)",
+  "scope": "<the scope line>",
+  "basedOn": ["<earlier report folders reused>"],
+  "diagrams": ["<zukai combined .drawio paths>"]
+}
 ```
+
+`--title` is the subject in the user's language ("Luồng hủy đơn hàng"); ROOT
+uses the project name. `--runs` names the zukai run of this report
+(`references/diagrams.md`).
+
+## Outline
+
+Each section of the mode's output contract has a fixed section id (the mode
+reference gives it in brackets). Around them every brainstorming template has:
+
+| Section | Holds |
+|---|---|
+| `summary` (first) | The answer in three to five sentences, then mode, depth, audience, repository, branch, commit, worktree. |
+| `scope` (second) | The scope line, each required evidence-map row as covered or searched-not-found, reused reports and what was refreshed, limitations and zukai warnings. |
+| `findings` | The evidence table of every finding, ordered as the mode reference orders them. |
+| `next-steps` | Suggested deep dives or follow-ups with reasons. |
+| `evidence` (last) | The semantic index and evidence appendix of the mode. |
+
+Depth `overview` writes `Không mở rộng (overview).` under every section the
+mode reference does not keep; `summary`, `scope`, `findings` and `evidence`
+are always written (the evidence table condensed).
 
 ## Sources of a report
 
-`sources:` lists every file a finding of the report came from, so a later run
-can tell which findings the code has left behind.
+The `--source` values list every file a finding of the report came from, so a
+later run can tell which findings the code has left behind.
 
 - One entry per file, as a path from the project root with forward slashes and
   nothing else: no line number, no remark, no folder, no pattern. Line ranges
@@ -43,67 +58,39 @@ can tell which findings the code has left behind.
   also when it is configuration, a migration, a test, or a document.
 - Files that only a subagent read count once their finding is used (SKILL.md,
   Large Repositories, re-read rule).
-- Every path in the evidence table appears here, and nothing else does.
+- Every path in the evidence table is a source, and nothing else is; an
+  earlier report reused is a source by its folder.
 
-After the report file is written, record the sources once, from the project
-root (`<skill-dir>` is the folder of this skill's `SKILL.md`):
-
-```bash
-node "<skill-dir>/scripts/sources.mjs" record <report path>
-```
-
-It writes `<report path without extension>.sources.json` next to the report: a
-SHA-256 of each listed file (CRLF is hashed as LF). Exit 0: say in the chat
-summary how many files were recorded. Exit 1: nothing was written; its JSON
-names each `invalid` entry with the reason and each `missing` file. Fix
-`sources:` in the report you just wrote (this is the one edit allowed to a
-saved report, and only to that field), then record again. A missing file is
-usually a mistyped path; never drop it to make the command pass unless the
-finding it supports is dropped too. `chat` output has no report file, so it
-has no record; say so in the reply.
-
-- Index: `docs/step/index.md`, shared by every `step:*` skill. Create it when
-  missing with a title and this table; add one row per saved report, newest
-  first; never edit or delete other rows. `Based on` lists the reused
-  reports (or `—`), `Diagrams` the zukai combined files:
-
-```markdown
-| Date | Skill | Mode | Subject | Commit | Report | Based on | Diagrams |
-|---|---|---|---|---|---|---|---|
-```
-
-  `step:qa` saves reviews under `docs/step/qa/` and `step:review` saves code
-  reviews under `docs/step/review/`; both add rows to this same index.
-  Rows with skill `step:report` or `step-report` may exist from earlier runs.
-
-Never commit, push, or publish these files; leave that to the user.
+`finish` records a SHA-256 of each source (CRLF is hashed as LF) and says how
+many; say it in the chat summary. A missing file is usually a mistyped path;
+never drop it to make the command pass unless the finding it supports is
+dropped too. `chat` output has no report, so it has no record; say so in the
+reply.
 
 ## Reuse
 
-Right after the opening call, read `docs/step/index.md` (and, for older runs,
-`docs/project-brainstorming/`). For each earlier report whose mode and subject
-overlap the current scope:
+Right after the opening call, list earlier reports:
+`node "<step-dir>/scripts/step-report.mjs" list --skill brainstorming` (it also
+reads the old `docs/step/index.md`; for older runs, look in
+`docs/project-brainstorming/` too). For each earlier report whose mode and
+subject overlap the current scope:
 
 1. Check it against the code as it is now, in one call for all of them:
-
-   ```bash
-   node "<skill-dir>/scripts/sources.mjs" check <report path>...
-   ```
-
-   Read each report's `status`. `unchanged`: none of its source files changed
-   since it was recorded. `changed`: `changed` and `deleted` list the files
-   that moved on. `no-record` (reports written before 1.10.0, or by hand):
-   compare its `commit` with `HEAD` on the paths its evidence table cites
+   `node "<step-dir>/scripts/step-report.mjs" check <report>...`. Read each
+   report's `status`. `unchanged`: none of its source files changed since it
+   was finished. `changed`: `changed` and `deleted` list the files that moved
+   on. `no-record` (reports from before 1.11, or written by hand): compare its
+   `commit` with `HEAD` on the paths its evidence table cites
    (`git diff --stat <commit>..HEAD -- <paths>`), and treat it as unverified
-   without Git. A `hint` that every file is deleted means the root is wrong:
-   check one path exists and run again with `--root <project>`.
+   without Git.
 2. Reuse findings whose evidence files did not change, re-checking any finding
    the current conclusion depends on. For a changed or deleted file, re-read
    it and whatever its changes now call, and refresh only the findings it
    supports; keep the IDs and wording of findings the code still supports, so
    the reader can compare the two reports. A deleted file: search for the
    names the finding cites before concluding the behavior is gone.
-3. List the reused reports in `reused:` and say in the report header what was
-   reused and what was refreshed.
+3. Put the reused reports in `basedOn` and as sources, and say in the `scope`
+   section what was reused and what was refreshed.
 
-Earlier reports are an index, never current truth.
+Earlier reports are an index, never current truth. Never edit or delete an
+earlier report, and never commit, push, or publish reports.

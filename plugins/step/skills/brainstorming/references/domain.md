@@ -24,17 +24,19 @@ Output: Business Deep Dive. `FORCE BUSINESS` is an alias for this mode.
 
 ## Output contract
 
-1. Purpose, boundaries, actors, and use cases.
-2. What exists today: a capability table using Present / Missing / Unknown.
-3. Trigger map and current business flows, with the link to the zukai diagram
+Each item is one section of the `step-brainstorming-domain` template, by the id in brackets; `summary`, `scope`, `findings` and `next-steps` come around them (`storage.md`, Outline).
+
+1. [`purpose`] Purpose, boundaries, actors, and use cases.
+2. [`capabilities`] What exists today: a capability table using Present / Missing / Unknown.
+3. [`flows`] Trigger map and current business flows, with the link to the zukai diagram
    (references/diagrams.md).
-4. Business rules, entities, states, and data ownership.
-5. Technical flow/source map with business implications.
-6. Dependencies, events, integrations, and contracts.
-7. Failure/retry/duplicate behavior and operational constraints where relevant.
-8. Gaps, risks, unknown business rationale, and confidence.
-9. Questions the PM should ask developers, prioritized by their effect on decisions.
-10. Domain index and evidence appendix.
+4. [`rules`] Business rules, entities, states, and data ownership.
+5. [`source-map`] Technical flow/source map with business implications.
+6. [`dependencies`] Dependencies, events, integrations, and contracts.
+7. [`failures`] Failure/retry/duplicate behavior and operational constraints where relevant.
+8. [`gaps`] Gaps, risks, unknown business rationale, and confidence.
+9. [`questions`] Questions the PM should ask developers, prioritized by their effect on decisions.
+10. [`evidence`] Domain index and evidence appendix.
 
 `overview` keeps 1, 2, 3, 4, 8, 9 and a condensed evidence table; the rest
 become one line each marked "Not expanded (overview)".

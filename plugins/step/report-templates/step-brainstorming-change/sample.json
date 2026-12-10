@@ -1,0 +1,22 @@
+{
+  "title": "Step brainstorming: CHANGE: ví dụ",
+  "meta": {
+    "Skill": "Step · CHANGE"
+  },
+  "sections": {
+    "summary": "Nội dung mẫu cho mục \"Tóm tắt\".",
+    "scope": "Nội dung mẫu cho mục \"Phạm vi và độ phủ\".",
+    "current-vs-requested": "Nội dung mẫu cho mục \"Hiện trạng và yêu cầu\".",
+    "baseline": "Nội dung mẫu cho mục \"Năng lực và luồng trước, sau\".",
+    "impact-matrix": "Nội dung mẫu cho mục \"Ma trận tác động\".",
+    "source-impact": "Nội dung mẫu cho mục \"Bản đồ tác động mã nguồn\".",
+    "decisions": "Nội dung mẫu cho mục \"Quy tắc và quyết định cần xác nhận\".",
+    "data-ops": "Nội dung mẫu cho mục \"Dữ liệu, hợp đồng, tích hợp và vận hành\".",
+    "options": "Nội dung mẫu cho mục \"Phương án, rủi ro và điều chưa rõ\".",
+    "delivery": "Nội dung mẫu cho mục \"Phân lát bàn giao và nghiệm thu\".",
+    "questions": "Nội dung mẫu cho mục \"Câu hỏi cho developer\".",
+    "findings": "Nội dung mẫu cho mục \"Phát hiện\".",
+    "next-steps": "Nội dung mẫu cho mục \"Bước tiếp theo\".",
+    "evidence": "Nội dung mẫu cho mục \"Phụ lục bằng chứng\"."
+  }
+}

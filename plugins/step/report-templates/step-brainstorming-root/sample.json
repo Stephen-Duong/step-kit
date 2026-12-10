@@ -1,0 +1,23 @@
+{
+  "title": "Step brainstorming: ROOT: ví dụ",
+  "meta": {
+    "Skill": "Step · ROOT"
+  },
+  "sections": {
+    "summary": "Nội dung mẫu cho mục \"Tóm tắt\".",
+    "scope": "Nội dung mẫu cho mục \"Phạm vi và độ phủ\".",
+    "purpose": "Nội dung mẫu cho mục \"Mục đích dự án\".",
+    "capabilities": "Nội dung mẫu cho mục \"Đối tượng và năng lực nghiệp vụ\".",
+    "topology": "Nội dung mẫu cho mục \"Kiến trúc và công nghệ\".",
+    "domains": "Nội dung mẫu cho mục \"Các domain\".",
+    "flows": "Nội dung mẫu cho mục \"Luồng chính\".",
+    "data": "Nội dung mẫu cho mục \"Dữ liệu và quyền sở hữu\".",
+    "events": "Nội dung mẫu cho mục \"Sự kiện\".",
+    "integrations": "Nội dung mẫu cho mục \"Tích hợp, job và webhook\".",
+    "hotspots": "Nội dung mẫu cho mục \"Điểm nóng gần đây\".",
+    "unknowns": "Nội dung mẫu cho mục \"Điều chưa rõ và đề xuất đào sâu\".",
+    "findings": "Nội dung mẫu cho mục \"Phát hiện\".",
+    "next-steps": "Nội dung mẫu cho mục \"Bước tiếp theo\".",
+    "evidence": "Nội dung mẫu cho mục \"Phụ lục bằng chứng\"."
+  }
+}

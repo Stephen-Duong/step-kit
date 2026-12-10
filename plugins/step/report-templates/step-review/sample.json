@@ -1,0 +1,13 @@
+{
+  "title": "Step code review: ví dụ",
+  "meta": {
+    "Skill": "Step · Review"
+  },
+  "sections": {
+    "summary": "Nội dung mẫu cho mục \"Thông tin review\".",
+    "totals": "Nội dung mẫu cho mục \"Tổng hợp\".",
+    "findings": "Nội dung mẫu cho mục \"Lỗi\".",
+    "pre-existing": "Nội dung mẫu cho mục \"Lỗi có sẵn\".",
+    "limits": "Nội dung mẫu cho mục \"Giới hạn\"."
+  }
+}

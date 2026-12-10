@@ -1,0 +1,16 @@
+{
+  "title": "Step QA review: ví dụ",
+  "meta": {
+    "Skill": "Step · QA"
+  },
+  "sections": {
+    "summary": "Nội dung mẫu cho mục \"Kết luận review\".",
+    "intent": "Nội dung mẫu cho mục \"Ý định khách hàng và mô hình hành vi\".",
+    "findings": "Nội dung mẫu cho mục \"Phát hiện\".",
+    "decisions": "Nội dung mẫu cho mục \"Quyết định còn thiếu và câu hỏi\".",
+    "brainstorming-fixes": "Nội dung mẫu cho mục \"Đề xuất bổ sung cho brainstorming\".",
+    "scenarios": "Nội dung mẫu cho mục \"Kịch bản nghiệm thu\".",
+    "coverage": "Nội dung mẫu cho mục \"Truy vết và độ phủ\".",
+    "unknowns": "Nội dung mẫu cho mục \"Điều chưa rõ và bước kiểm chứng\"."
+  }
+}

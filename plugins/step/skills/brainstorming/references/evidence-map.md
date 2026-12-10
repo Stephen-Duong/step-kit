@@ -16,8 +16,8 @@ rows a mode must cover; the scope line (SKILL.md, Settle the scope) says where.
   lists every required row with "searched, nothing found" and those places.
 - Each **Pitfall** is a case where the obvious reading is wrong. Check it
   before rating a finding High.
-- Every file a finding comes from goes into `sources:` (storage.md, Sources of
-  a report).
+- Every file a finding comes from is a `--source` of the report
+  (storage.md, Sources of a report).
 
 ## 1. Entry points and triggers
 

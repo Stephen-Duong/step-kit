@@ -9,7 +9,8 @@
 //      template here, and every folder of plugins/step/report-templates/ when it exists), make
 //      a report with `report new`, fill its sections, add the step.json step keeps beside
 //      report.json, then `report list`, `report check`, `report render`, `labs holds`, and the
-//      labs console's /api/reports and /api/report-templates.
+//      labs console's /api/reports and /api/report-templates. Then step's own script,
+//      plugins/step/scripts/step-report.mjs, makes and finishes one report per step template.
 //   2. Contract text: the parts of zukai step is written against (report schemas, the template
 //      contract, the CLI help of the report, template, reports-dir, runs-dir and labs commands)
 //      compared with the copies in snapshot/. A difference is shown line by line.
@@ -35,6 +36,7 @@ const CLI = join(ZUKAI, 'skills/draw/scripts/bin/cli.mjs');
 const SNAPSHOT = join(HERE, 'snapshot');
 const PROBE = join(HERE, 'probe-template');
 const STEP_TEMPLATES = join(REPO, 'plugins/step/report-templates');
+const STEP_REPORT = join(REPO, 'plugins/step/scripts/step-report.mjs');
 const MIN_NODE = [22, 13];
 
 const args = process.argv.slice(2);
@@ -218,6 +220,48 @@ async function labsCheck(z, project, reportName, ids) {
   }
 }
 
+// step-report.mjs end to end against the vendored CLI: env, then new + fill + finish for every
+// step template, then check and list.
+function stepScriptCheck(node, project, home) {
+  if (!existsSync(STEP_REPORT)) return say('–', 'step-report.mjs not found: skipped');
+  const run = (...a) => {
+    const r = spawnSync(process.execPath, [STEP_REPORT, ...a, '--root', project], {
+      cwd: project,
+      encoding: 'utf8',
+      env: { ...process.env, ZUKAI_HOME: home, ZUKAI_INDEX: 'off', ZUKAI_CLI: CLI, ZUKAI_NODE: node, STEP_REPORT_ZUKAI: '' },
+      timeout: 180_000,
+    });
+    let json;
+    try { json = JSON.parse(r.stdout); } catch { json = undefined; }
+    return { code: r.status, stdout: r.stdout ?? '', stderr: r.stderr ?? '', json };
+  };
+  const env = run('env');
+  if (env.code !== 0 || env.json?.output !== 'zukai') return fail('step-report env finds zukai', shown(env));
+  const meta = JSON.stringify({ subject: 'Hủy đơn: contract', repository: 'probe', branch: 'main', commit: '0000000' });
+  const made = [];
+  for (const folder of templateFolders().filter((f) => f.startsWith(STEP_TEMPLATES))) {
+    const id = idOf(folder);
+    const [skill, mode] = id.startsWith('step-brainstorming-') ? ['brainstorming', id.slice(19)] : id === 'step-qa' ? ['qa', 'REVIEW'] : ['review', 'BUSINESS'];
+    const sources = ['--source', 'src/order-service.cs', ...(made[0] ? ['--source', made[0]] : [])];
+    const n = run('new', '--skill', skill, '--mode', mode, '--title', `Contract ${id}`, '--meta', meta, ...sources);
+    if (n.code !== 0 || n.json?.template !== id) return fail(`step-report new ${id}`, shown(n));
+    const file = join(project, n.json.file);
+    const sample = JSON.parse(readFileSync(join(folder, 'sample.json'), 'utf8')).sections;
+    const md = readFileSync(file, 'utf8');
+    writeFileSync(file, md.replace(/(<!--\s*zukai:section id="([^"]+)"\s*-->)\n/g, (all, marker, sid) => `${marker}\n${sample[sid] ?? 'Không có.'}\n`));
+    const fin = run('finish', n.json.report);
+    if (fin.code !== 0 || !fin.json?.html) return fail(`step-report finish ${id}`, shown(fin));
+    made.push(n.json.report);
+  }
+  pass(`step-report.mjs: env, new and finish for ${made.length} step template(s)`);
+  const chk = run('check', ...made);
+  if (chk.code !== 0 || chk.json?.reports?.some((r) => r.status !== 'unchanged')) return fail('step-report check: unchanged right after finish', shown(chk));
+  const list = run('list');
+  const listed = list.json?.reports?.filter((r) => r.output === 'zukai' && r.skill) ?? [];
+  if (list.code !== 0 || !made.every((m) => listed.some((r) => r.report === m))) return fail('step-report list shows every report with its step.json', shown(list));
+  pass('step-report.mjs: check (unchanged) and list');
+}
+
 async function behaviour(node) {
   const work = mkdtempSync(join(tmpdir(), 'step-zukai-contract-'));
   const project = join(work, 'project');
@@ -287,6 +331,8 @@ async function behaviour(node) {
     const holds = z('labs', 'holds', folder, '--root', project);
     if (holds.code !== 0) return fail('labs holds answers for a report folder', shown(holds));
     pass('labs holds answers for a report folder');
+
+    stepScriptCheck(node, project, home);
 
     if (withLabs) await labsCheck(z, project, name, ids);
     else say('–', 'labs console not checked (--no-labs)');

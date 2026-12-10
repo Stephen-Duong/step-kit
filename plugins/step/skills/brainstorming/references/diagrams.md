@@ -44,14 +44,15 @@ data. zukai then runs its own scout, validation, review loop, and report.
 
 ## After zukai reports
 
-- Record the run folder and the combined `.drawio` file zukai names (by default
-  under `diagrams/<yyyymmdd>_<run-slug>/`), plus any preview image it produced.
+- Record the run folder zukai names (by default `diagrams/<yyyymmdd>_<run-slug>/`)
+  and its combined `.drawio` file.
+- Pass the run's folder name to `new --runs` and the combined file to
+  `diagrams` in `--meta` (`references/storage.md`): the rendered report then
+  shows the run's pictures under the diagram section and its description
+  tables under `evidence`, with no copying.
 - In the report, the diagram section gives the relative path of the combined
-  file, the list of diagrams in it, and one line on what each shows. In `html`
-  output, embed the preview image when one exists and link the `.drawio` file.
-- Copy every zukai warning into the report's limitations, verbatim.
-- Add the paths to the `diagrams:` field of the report front matter and to the
-  index row (`references/storage.md`).
+  file, the list of diagrams in it, and one line on what each shows.
+- Copy every zukai warning into the `scope` section's limitations, verbatim.
 
 ## When zukai is not available
 

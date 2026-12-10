@@ -8,7 +8,7 @@ understood, read `domain.md` too and establish the DOMAIN baseline first.
 
 1. Restate evidence-backed current behavior and the user's requested behavior.
    Record assumptions, actors, use cases, scope, and unresolved decisions.
-2. Reuse existing ROOT and DOMAIN reports from `docs/step/index.md` after
+2. Reuse existing ROOT and DOMAIN reports (`storage.md`, Reuse) after
    checking freshness. Add targeted traces to establish a sufficient baseline.
    Do not propose solutions from folder names alone.
 3. Compare before and after; identify capability gaps and business rules to change.
@@ -29,21 +29,23 @@ understood, read `domain.md` too and establish the DOMAIN baseline first.
 
 ## Output contract
 
-1. Current versus requested behavior, scope, and assumptions.
-2. Baseline capabilities and business flows before/after, with the link to the
+Each item is one section of the `step-brainstorming-change` template, by the id in brackets; `summary`, `scope`, `findings` and `next-steps` come around them (`storage.md`, Outline).
+
+1. [`current-vs-requested`] Current versus requested behavior, scope, and assumptions.
+2. [`baseline`] Baseline capabilities and business flows before/after, with the link to the
    zukai as-is diagram (references/diagrams.md).
-3. Impact Matrix with columns: Area, Current, Proposed impact, Business
+3. [`impact-matrix`] Impact Matrix with columns: Area, Current, Proposed impact, Business
    consequence, Severity, Certainty, and Evidence / decision dependency.
-4. Source Impact Map: likely modify, likely add, potential migration, and
+4. [`source-impact`] Source Impact Map: likely modify, likely add, potential migration, and
    potential integration. Record actual discovered paths/symbols. Mark new
    component names as Proposed and justify their suggested location; do not
    present them as existing files.
-5. Business rules and PM decisions requiring confirmation.
-6. Data/schema, contracts, integrations, UI/preferences, and operational impact.
-7. Options/trade-offs where needed, risks, unknowns, and confidence.
-8. Delivery slices, dependencies, acceptance criteria, and validation approach.
-9. Questions the PM should ask developers, explaining how answers affect scope.
-10. Evidence appendix and updated context index.
+5. [`decisions`] Business rules and PM decisions requiring confirmation.
+6. [`data-ops`] Data/schema, contracts, integrations, UI/preferences, and operational impact.
+7. [`options`] Options/trade-offs where needed, risks, unknowns, and confidence.
+8. [`delivery`] Delivery slices, dependencies, acceptance criteria, and validation approach.
+9. [`questions`] Questions the PM should ask developers, explaining how answers affect scope.
+10. [`evidence`] Evidence appendix and updated context index.
 
 Assign High / Medium / Low severity based on impact breadth, criticality, and
 dependencies; provide a rationale. Severity is not an effort estimate. Do not

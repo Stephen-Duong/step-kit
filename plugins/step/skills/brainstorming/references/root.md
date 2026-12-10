@@ -25,19 +25,21 @@ Output: Project Mental Map.
 
 ## Output contract
 
-1. Project purpose and confidence.
-2. Main actors and business capabilities.
-3. Project topology and stack relevant to business behavior, with the link to
+Each item is one section of the `step-brainstorming-root` template, by the id in brackets; `summary`, `scope`, `findings` and `next-steps` come around them (`storage.md`, Outline).
+
+1. [`purpose`] Project purpose and confidence.
+2. [`capabilities`] Main actors and business capabilities.
+3. [`topology`] Project topology and stack relevant to business behavior, with the link to
    the zukai architecture diagram (references/diagrams.md).
-4. Domain cards: purpose, actors, entities, representative flows, dependencies,
+4. [`domains`] Domain cards: purpose, actors, entities, representative flows, dependencies,
    source entry points, and confidence.
-5. Main system flows.
-6. Core entities, relationships, and data ownership.
-7. Important events: producers, consumers, and business meaning.
-8. External integrations, scheduled jobs, and webhooks.
-9. Recent development hotspots: time window, evidence, and roadmap caveats.
-10. Unknowns, coverage gaps, and suggested deep dives with reasons.
-11. A reusable semantic project index and evidence appendix.
+5. [`flows`] Main system flows.
+6. [`data`] Core entities, relationships, and data ownership.
+7. [`events`] Important events: producers, consumers, and business meaning.
+8. [`integrations`] External integrations, scheduled jobs, and webhooks.
+9. [`hotspots`] Recent development hotspots: time window, evidence, and roadmap caveats.
+10. [`unknowns`] Unknowns, coverage gaps, and suggested deep dives with reasons.
+11. [`evidence`] A reusable semantic project index and evidence appendix.
 
 `overview` keeps 1, 2, 3, 4 (one line per domain), 10, and a condensed
 evidence table; the rest become one line each marked "Not expanded (overview)".
