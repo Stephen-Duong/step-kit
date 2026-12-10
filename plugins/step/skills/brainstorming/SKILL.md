@@ -37,9 +37,9 @@ for each read-only step. Do not interpret an analysis request as authorization
 to modify source, create migrations, scaffold applications, install
 dependencies, or deploy changes. If the user requests implementation,
 transition to the appropriate development workflow and respect existing
-authorization. Do not add approval gates for reads: the opening call is the
-only question asked before exploring, and the next-step question the only one
-after the report.
+authorization. Do not add approval gates for reads: before exploring, only the opening call,
+the subject question, and the entry-point question of Settle the Scope may be
+asked; after the report, only the next-step question.
 
 ## Workflow
 
@@ -49,11 +49,13 @@ after the report.
    `references/root.md`, `references/domain.md`, `references/trace.md`, or
    `references/change.md`. Each holds the mode's process and output contract.
 3. **Reuse**: read `references/storage.md` and check earlier reports.
-4. **Explore** by the Exploration Strategy; for a large scope, read
-   `references/large-repo.md` and use subagents.
+4. **Scope and explore**: read `references/evidence-map.md`, settle the
+   scope (Settle the Scope), then explore by the Exploration Strategy; for a
+   large scope, read `references/large-repo.md` and use subagents.
 5. **Draw**: read `references/diagrams.md` and call `zukai:draw` once.
 6. **Write and save** the report by the output contract and
-   `references/storage.md`, then update the index.
+   `references/storage.md`, record its sources with `scripts/sources.mjs`,
+   then update the index.
 7. **Next step**: ask whether to continue with `step:qa` or `zukai:report`.
 
 ## Core Principle
@@ -154,8 +156,26 @@ For every significant conclusion, record:
 Prefer sources appropriate to the question. Business documentation supports
 intent and rationale; tests support expected behavior; APIs and contracts
 support interfaces; code, configuration, and schemas support implementation.
-Naming is only a clue. Do not apply a rigid source hierarchy when evidence
-conflicts: present both sources and identify what remains unverified.
+Naming is only a clue.
+
+### When Sources Disagree
+
+Each question has one source that decides it:
+
+| Question | Decided by | Never by |
+|---|---|---|
+| What the system does today | the code that runs, with its configuration and schema | comments, method names, documents, tests |
+| What the business wants, and why | requirements and attributed documents | the code |
+| What is expected to happen | tests and contracts, as expectations | a test's name alone |
+| What happens in production | runtime or deployment evidence | any of the above |
+
+When two sources disagree (a comment says one thing and the code does
+another; a document describes a rule the code does not enforce; a test
+expects what the code no longer does), the deciding source answers the
+question, and the disagreement becomes a finding of its own: Observed, with
+both files cited and what each says. Never blend the two into one statement,
+and never pick the side that looks intended. Whether the code or the document
+is wrong is a question for the owner, listed with the other questions.
 
 Classify capabilities as:
 
@@ -306,13 +326,45 @@ follows. One call, then continue with the answers.
 
 ## Storage and Reuse
 
+`<skill-dir>` is the folder that contains this `SKILL.md`. Claude Code
+substitutes it here: `${CLAUDE_SKILL_DIR}`. If that shows a literal variable
+name, use the path where you read this file. Run its scripts with `node` from
+the project root.
+
 Reports go to `docs/step/brainstorming/<YYYY-MM-DD>-<mode>-<slug>.<md|html>` with
 front matter (mode, subject, depth, audience, branch, commit, worktree, date,
-reused, diagrams), and each saved report adds one row to the shared index
-`docs/step/index.md`. Never overwrite a report or edit other index rows, and
+reused, diagrams, sources), and each saved report adds one row to the shared
+index `docs/step/index.md`. `sources:` lists the files the findings came
+from, and `scripts/sources.mjs record` stores their hashes so a later run can
+tell which findings the code has left behind. Never overwrite a report or edit other index rows, and
 never commit or publish. Read `references/storage.md` right after the opening
 call: it gives the exact paths, front matter, index format, and how to reuse
 earlier reports after checking their commit against `HEAD`.
+
+## Settle the Scope
+
+After the topology scan (Exploration Strategy, steps 1–3) and before reading
+in depth, fix where the analysis starts and stops:
+
+1. **Entry points.** DOMAIN, TRACE, and CHANGE start from entry points
+   (`references/evidence-map.md`, row 1) that match the subject. Ask the user
+   only when the request names none and two or more plausible ones lead to
+   different flows (two screens that both cancel an order, a web and a batch
+   path): one question, up to four options, each with its file and what it
+   does, the best match first. Otherwise take the most specific match and go
+   on. ROOT starts from the deployable apps of the topology scan.
+2. **Scope line.** Write one line, in the chat before exploring and in the
+   report header: entry points (symbol and file), what is in scope, and what
+   is deliberately left out with the reason (`Scope: OrderController.Cancel
+   (src/Orders/OrderController.cs) → payment refund; out: admin bulk cancel,
+   other entry point; reporting, read-only`).
+3. **Hold it.** Stay inside the line. When the code leads out of it (a call
+   into another domain), follow it only as far as the finding needs, and note
+   where you stopped. A new entry point found later is either added to the
+   line, with the reason, or listed under coverage as not followed.
+
+The evidence-map rows the mode must cover (its last table) are checked
+against this scope, and the coverage section reports them.
 
 ## Exploration Strategy
 
@@ -363,11 +415,14 @@ parallel read-only subagents. Never for TRACE or a small repository.
 Each mode's sections are in its reference file. For every mode:
 
 - Apply the depth, audience, and output chosen in the opening call, and state
-  them in the report header next to the mode and subject.
+  them in the report header next to the mode and subject, followed by the
+  scope line (Settle the Scope).
 - Lead with the answer for the PM, the mode and scope, and material findings.
   State the repository, branch/commit, timestamp, working-tree caveats,
   sources, reuse, and coverage.
 - Include the diagram section from `references/diagrams.md`.
+- Report coverage against the evidence-map rows the mode must cover: each
+  row covered, or "searched, nothing found" with the places searched.
 - Keep the main report readable; move detailed evidence into an appendix. Do
   not silently omit required sections: use Unknown or Not applicable with a
   reason.
@@ -380,6 +435,7 @@ Use an evidence table with this structure:
 |---|---|---|---|---|---|
 
 Keep IDs stable within a report so flows and impacts can reference them.
+Every file in the evidence column is in `sources:`, and nothing else is.
 Do not invent source citations, line numbers, or symbols. Include line ranges
 only when verified.
 
@@ -434,6 +490,12 @@ the report or no user is present to answer.
   that a parameter already fixed.
 - **Hand-drawn diagram:** writing Mermaid, ASCII, or other diagram syntax
   instead of calling zukai.
+- **Silent scope:** exploring without a scope line, or drifting into another
+  domain without saying where the analysis stopped.
+- **Blended sources:** merging a comment, document, or test with the code
+  into one statement when they disagree, instead of a finding of its own.
+- **Unrecorded sources:** a saved report without `sources:`, with a path in
+  the evidence table missing from it, or without a sources record.
 - **Unverified subagent finding:** copying a subagent's conclusion into the
   report without re-reading its source.
 - **Overwritten history:** overwriting an earlier report or editing other rows
@@ -442,8 +504,10 @@ the report or no user is present to answer.
 - **Untraceable impact:** presenting proposed paths, components, or migrations as established facts.
 
 Before finishing, verify that the opening choices (mode, depth, audience,
-output) were honored, the mode's reference was followed, findings have
-evidence, inferences are labeled, material technical findings have PM
+output) were honored, the mode's reference was followed, the scope line is
+in the header, the required evidence-map rows are covered or reported as not
+found, findings have evidence, `sources:` matches the evidence table and was
+recorded (for `md`/`html`), inferences are labeled, material technical findings have PM
 implications, unknowns have verification steps, the diagram came from zukai or
 its absence is stated, the report and index row are saved (for `md`/`html`),
 the next-step question was asked, and no implementation occurred outside the
