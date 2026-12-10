@@ -1,0 +1,28 @@
+name: zukai contract
+
+on:
+  push:
+    paths:
+      - 'plugins/zukai/**'
+      - 'plugins/step/**'
+      - 'scripts/zukai-contract/**'
+      - '.github/workflows/zukai-contract.yml'
+  pull_request:
+    paths:
+      - 'plugins/zukai/**'
+      - 'plugins/step/**'
+      - 'scripts/zukai-contract/**'
+      - '.github/workflows/zukai-contract.yml'
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check that step still works with the vendored zukai
+        run: node scripts/zukai-contract/check.mjs

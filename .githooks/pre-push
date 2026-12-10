@@ -1,0 +1,27 @@
+#!/bin/sh
+# Refuses a push whose commits touch zukai, step or the contract check while the zukai contract
+# check fails (exit 1: behaviour broken; exit 2: contract text changed and not yet accepted).
+# Skip once with: git push --no-verify
+zero=0000000000000000000000000000000000000000
+run=0
+while read local_ref local_sha remote_ref remote_sha; do
+  [ "$local_sha" = "$zero" ] && continue
+  if [ "$remote_sha" = "$zero" ]; then run=1; continue; fi
+  if ! files=$(git diff --name-only "$remote_sha" "$local_sha" -- plugins/zukai plugins/step scripts/zukai-contract 2>/dev/null); then
+    run=1
+  elif [ -n "$files" ]; then
+    run=1
+  fi
+done
+[ "$run" = 0 ] && exit 0
+echo "pre-push: running the zukai contract check"
+node scripts/zukai-contract/check.mjs
+status=$?
+[ "$status" = 0 ] && exit 0
+if [ "$status" = 2 ]; then
+  echo "pre-push: zukai changed what step is written against. Review the differences, adapt step,"
+  echo "          run: node scripts/zukai-contract/check.mjs --accept, commit the snapshot, then push."
+else
+  echo "pre-push: step no longer works with this zukai. Fix step or hold back the zukai update."
+fi
+exit 1

@@ -1,0 +1,14 @@
+#!/bin/sh
+# After a merge or pull (git subtree pull of zukai included) that touched zukai, step or the
+# contract check, run the zukai contract check. A post-merge hook cannot undo the merge, so it
+# only reports; pre-push blocks the push while the check fails.
+changed=$(git diff --name-only ORIG_HEAD HEAD -- plugins/zukai plugins/step scripts/zukai-contract 2>/dev/null)
+[ -z "$changed" ] && exit 0
+echo "post-merge: zukai or step changed; running the zukai contract check"
+node scripts/zukai-contract/check.mjs
+case $? in
+  0) ;;
+  2) echo "post-merge: read the differences above, adapt step, then run: node scripts/zukai-contract/check.mjs --accept" ;;
+  *) echo "post-merge: step no longer works with this zukai; pre-push will refuse to push until it does" ;;
+esac
+exit 0

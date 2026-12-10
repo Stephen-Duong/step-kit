@@ -1,0 +1,55 @@
+runs-dir prints the project's runs folder (--root, else the working directory):
+{"ok": true, "root", "runsDir", "path", "from": "config"|"default"}. It is "runsDir" in
+.zukai/config.json ({"config": 1, "runsDir": "docs/diagrams"}, committed with the project),
+else diagrams. runs-dir set <folder> writes it, keeping the other keys of the file, and prints
+{"ok": true, "root", "runsDir", "previous", "file", "runsLeftIn"?}; runsLeftIn names the old
+folder and how many runs it holds, which are not moved. The folder is relative to the project
+root, with / between its parts, and stays inside the project: an absolute path, a . or ..
+part, .zukai/, .git/ or a link that leads out of the project is refused. A setting that
+cannot be used is an error everywhere it is read, never a fall back to diagrams: exit 1 with
+{"ok": false, "error": {"code": "bad-config", "message", "hint", "path"}}.
+index list prints the projects of the per-user run index with what their runs folder holds
+now: {"ok": true, "file", "projects": [{"root", "alive", "reason"?, "runsDir", "runs",
+"lastSeen"}], "warnings"}. The index holds only project roots and when they were last seen;
+bundle, snapshot, restore, sources, labs start and runs-dir add the project they work in, and
+drop the projects that no longer exist. index rebuild drops those too and, for each --scan
+folder, registers the projects found up to four levels below it; index forget removes one.
+The index lives in ZUKAI_HOME, else %LOCALAPPDATA%zukai on Windows, else ~/.zukai.
+ZUKAI_INDEX=off stops every read and write of it; the index commands then exit 1 with
+code index-off.
+reports-dir prints the project's reports folder: {"ok": true, "root", "reportsDir", "path",
+"from"}. It is "reportsDir" in .zukai/config.json, else reports, under the rules of runsDir,
+and it never overlaps the runs folder (the same folder, or one inside the other); runs-dir set
+refuses a runs folder that overlaps it too. reports-dir set <folder> writes it and names the
+old folder in foldersLeftIn when it holds dated folders, which are not moved. A reportsDir
+that cannot be used stops the report commands with bad-config (exit 1, nothing written) and
+nothing else: every run command reads only runsDir.
+report new makes <reportsDir>/<yyyymmdd>_<slug>/ with report.md (one "## <Section>" and its
+<!-- zukai:section id="..." --> marker per section of the template), report.json and assets/,
+and prints the sections with their guides for the writer. The template is resolved nearest
+first (project .zukai/report-templates/, then the user's, then the built-in ones) unless
+--scope names one; --runs names runs of the project whose diagrams and description tables the
+template's embeds show. report render writes report.html (and <lang>/report.html for each
+translation) through the template's HTML layout: raw HTML in the Markdown is shown as text,
+links keep only http, https or # targets, pictures come only from data: URIs or the report's
+assets/, and the page carries a policy that runs no script and fetches nothing. report check
+prints {"ok", "blocking", "warnings", "glossary", "reports": [{"report", "rev", "lang",
+"translations"}], "findings"}: the secret scan of every line of report.md, its translations
+and its drafts, and, when the project has a glossary, its confirmed terms held against the
+prose (avoided-term and kept-term-changed and sections-differ block; untranslated-term and
+translation-mismatch warn). Exit 2 on a blocking finding; render refuses to write with exit 2
+when a credential is found. report snapshot and restore keep revisions in history/ (20 by
+default; a quick edit never rotates out the newest other revision); restore snapshots first,
+puts the revision back byte for byte and renders again. report diff compares current, a
+revision or a draft. report draft saves a polish draft made from the report.md whose rev
+report check printed (conflict when it changed since); report apply puts a draft in place
+only while report.md still has that rev and the draft is unchanged, after a snapshot.
+template list prints every template of every scope with its validity, the one used for each
+id and what it overrides (a project template over a built-in one is flagged). validate checks
+a folder (template.md, template.html, sample.json) and writes nothing but the preview of its
+sample to --out; save writes it into
+the user or project scope (never built-in; an existing id needs --replace); preview writes the
+sample rendered through the layout; export writes <id>.zukai-template.json; import validates
+the whole file first, refuses an existing id without --replace, and with --check writes
+nothing (--out keeps the preview). An invalid template exits 2 with its reasons.
+Exit codes: 0 success, 1 usage or I/O error, 2 validation errors.

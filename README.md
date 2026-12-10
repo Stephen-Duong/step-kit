@@ -43,7 +43,7 @@ claude plugin update step@step-kit
 ## Cập nhật zukai từ repo gốc
 
 `plugins/zukai` được thêm bằng `git subtree` (không squash), nên lịch sử của zukai nằm trong repo này.
-Khi KiOnCloud ra bản mới, kéo về, chạy thử với `step`, ổn thì push:
+Khi KiOnCloud ra bản mới, kéo về; hook `post-merge` tự chạy kiểm tra hợp đồng (mục dưới), ổn thì push:
 
 ```text
 git subtree pull --prefix=plugins/zukai https://github.com/KiOnCloud/zukai-kobo.git main
@@ -52,6 +52,47 @@ git subtree pull --prefix=plugins/zukai https://github.com/KiOnCloud/zukai-kobo.
 Nếu repo gốc không còn truy cập được, bản trong `plugins/zukai` vẫn dùng bình thường.
 Bản sao đầy đủ của repo gốc (mọi nhánh) nằm ở `~/.claude/mirrors/zukai-kobo.git` trên máy chính;
 có thể thay URL ở lệnh trên bằng đường dẫn đó.
+
+## Kiểm tra hợp đồng step ↔ zukai
+
+Report của `step` dùng đúng thư mục report của zukai (`reports/<yyyymmdd>_<slug>/` với
+`report.md`, `report.html`, `report.json`) để mở được trong zukai labs. Script
+`scripts/zukai-contract/check.mjs` kiểm tra điều đó còn đúng với bản zukai trong repo:
+
+- **Hành vi**: trong một dự án tạm, lưu template của step, tạo report bằng `report new`, điền nội dung,
+  `report check`, `report render`, rồi mở labs console và xem report có được liệt kê không.
+- **Nội dung hợp đồng**: schema report, quy ước template, phần help của các lệnh report/template/labs,
+  so với bản chụp trong `scripts/zukai-contract/snapshot/`.
+
+| Mã thoát | Nghĩa | Làm gì |
+|---|---|---|
+| 0 | Mọi thứ khớp | — |
+| 1 | Hành vi hỏng, hoặc không chạy được zukai | Sửa step, hoặc chưa nhận bản zukai mới |
+| 2 | Hành vi vẫn chạy, nhưng zukai đổi phần step dựa vào | Đọc khác biệt, sửa step nếu cần, rồi `--accept` và commit `snapshot/` |
+
+Chạy tay:
+
+```text
+node scripts/zukai-contract/check.mjs            # đủ cả labs
+node scripts/zukai-contract/check.mjs --no-labs  # nhanh hơn, bỏ phần labs
+node scripts/zukai-contract/check.mjs --accept   # nhận nội dung hợp đồng mới
+```
+
+Tự chạy ở ba chỗ:
+
+- `.githooks/post-merge`: sau `git pull` hoặc `git subtree pull` có đụng `plugins/zukai`, `plugins/step`
+  hoặc script này; chỉ báo, không chặn.
+- `.githooks/pre-push`: chặn push khi kiểm tra không đạt (bỏ qua một lần: `git push --no-verify`).
+- GitHub Action `zukai contract`: chạy lại trên GitHub mỗi lần push hoặc mở PR.
+
+Git hook chỉ chạy sau khi bật một lần trên mỗi bản clone:
+
+```text
+git config core.hooksPath .githooks
+```
+
+zukai CLI cần Node 22.13 trở lên. Script tự tìm bản phù hợp (`--node`, `ZUKAI_NODE`, `PATH`, rồi nvm),
+nên Node mặc định cũ hơn vẫn chạy được kiểm tra.
 
 ## Giấy phép
 

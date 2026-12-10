@@ -1,0 +1,9 @@
+{
+  "title": "Order cancellation",
+  "sections": {
+    "summary": "A customer can cancel an order until it is shipped.",
+    "scope": "Scope: OrderController.Cancel (src/Orders/OrderController.cs); out: admin bulk cancel.",
+    "findings": "| ID | Finding | Status | Confidence | Evidence |\n|---|---|---|---|---|\n| RULE-cancel-before-ship | Cancel is refused once shipped | Observed | High | src/Orders/OrderService.cs |",
+    "evidence": "- src/Orders/OrderService.cs"
+  }
+}
