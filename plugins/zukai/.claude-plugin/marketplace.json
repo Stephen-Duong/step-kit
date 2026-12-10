@@ -1,0 +1,12 @@
+{
+  "name": "zukai",
+  "owner": { "name": "KiOnCloud" },
+  "description": "Marketplace for the Zukai plugin: IT diagrams from requirements, code or ideas, emitted to Mermaid, draw.io and FigJam, with a local console to browse and change them and a project glossary.",
+  "plugins": [
+    {
+      "name": "zukai",
+      "source": "./",
+      "description": "Turn clarified requirements, source code or a raw idea into a validated JSON diagram model and emit Mermaid, draw.io or FigJam."
+    }
+  ]
+}
