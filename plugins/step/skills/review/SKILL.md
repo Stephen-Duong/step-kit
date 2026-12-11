@@ -234,7 +234,8 @@ header comment or the manifest; its code is still not reviewed.
 
 Above about 40 files or 8,000 lines, split the files by language (and by folder
 inside a language when still large) and give each part to a `general-purpose`
-subagent, at most four at a time. Each brief contains: the file list, the mode
+subagent on the `sonnet` model (Agent tool `model: "sonnet"`), at most four at
+a time. Each brief contains: the file list, the mode
 and, in BRANCH mode, the ref and base, the chosen criteria, the baseline, the
 paths of the rule files to read, the finding format from Output, and these
 limits: read only, edit nothing, run no Git command that changes state, report
